@@ -1,29 +1,38 @@
 # Droidspaces kernel options for Redmi 6 Pro (sakura), LineageOS 16.0, kernel 4.9
 # Source: mahajant99/kernel_xiaomi_msm8953-sakura-old @ 4b7e8f00008b2ff907634ead48558b4b82100831
 
-# Required for starting a Linux container (namespaces + IPC)
+# --- Required: container namespaces and IPC ---
 CONFIG_SYSVIPC=y
 CONFIG_POSIX_MQUEUE=y
 CONFIG_PID_NS=y
 CONFIG_UTS_NS=y
 CONFIG_IPC_NS=y
 
-# Required for hardware access inside containers
+# --- Required: device nodes inside containers ---
 CONFIG_DEVTMPFS=y
 
-# Required cgroup controllers
+# --- Required: cgroup controllers ---
 CONFIG_CGROUP_DEVICE=y
 CONFIG_CGROUP_NET_PRIO=y
 
-# Required for NAT mode
+# --- Required for --net=nat ---
 CONFIG_VETH=y
 CONFIG_BRIDGE_NETFILTER=y
 CONFIG_NETFILTER_XT_MATCH_ADDRTYPE=y
 
-# Optional: volatile mode
+# --- Optional: --volatile mode ---
 CONFIG_OVERLAY_FS=y
 
-# Optional, kept off for the first candidate (no --cpus / --pids-limit / --memory / user ns):
+# --- Keep the rest aligned with the ROM's running kernel (not container related) ---
+# The candidate tree's sakura_defconfig differs from the ROM kernel here:
+CONFIG_HZ=300
+CONFIG_CPU_BOOST=y
+CONFIG_MMC_PERF_PROFILING=y
+CONFIG_PROCESS_RECLAIM=y
+CONFIG_PANIC_TIMEOUT=5
+CONFIG_DEFAULT_TCP_CONG="cubic"
+
+# Deliberately NOT enabled in this first candidate (confirmed by user choice to keep it minimal):
 # CONFIG_MEMCG=y
 # CONFIG_CFS_BANDWIDTH=y
 # CONFIG_CGROUP_PIDS=y
