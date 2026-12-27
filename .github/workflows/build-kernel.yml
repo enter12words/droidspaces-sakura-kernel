@@ -57,6 +57,11 @@ jobs:
           mkdir -p net/wireguard
           printf '# WireGuard is not fetched in this offline build; CONFIG_WIREGUARD stays disabled\n' > net/wireguard/Kconfig
 
+      - name: Fix host dtc yylloc for GCC 10+ (Linux 4.9)
+        run: |
+          cd kernel
+          sed -i 's/^YYLTYPE yylloc;$/extern YYLTYPE yylloc;/' scripts/dtc/dtc-lexer.l
+          grep -n "yylloc" scripts/dtc/dtc-lexer.l | head -5
       - name: Configure sakura_defconfig + Droidspaces fragment
         run: |
           cd kernel
@@ -74,7 +79,7 @@ jobs:
         run: |
           set -o pipefail
           cd kernel
-          make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-android- -j"$(nproc)" Image.gz-dtb 2>&1 | tee ../build.log
+          make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-android- HOSTCFLAGS="-fcommon" -j"$(nproc)" Image.gz-dtb 2>&1 | tee ../build.log
 
       - name: Collect outputs
         if: always()
@@ -102,3 +107,4 @@ jobs:
             --repo "${{ github.repository }}" \
             --title "sakura 4.9 droidspaces build ${{ github.run_number }}" \
             --notes "Automated kernel build. Kernel source: mahajant99/kernel_xiaomi_msm8953-sakura-old @ 4b7e8f00008b2ff907634ead48558b4b82100831"
+
