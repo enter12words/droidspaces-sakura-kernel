@@ -1,0 +1,31 @@
+From: Droidspaces non-GKI 02.fix_restore cgroup file prefix handling
+Subject: [PATCH] cgroup: restore subsystem-prefixed aliases for noprefix mounts
+
+Adapted for Linux 4.9 (kernel/cgroup.c) from the Droidspaces non-GKI patch.
+When a cgroup v1 hierarchy is mounted with noprefix, also create the
+subsystem-prefixed name so tools expecting the standard name still work.
+
+---
+ kernel/cgroup.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/kernel/cgroup.c b/kernel/cgroup.c
+--- a/kernel/cgroup.c
++++ b/kernel/cgroup.c
+@@ -3697,6 +3697,16 @@
+ 		spin_unlock_irq(&cgroup_file_kn_lock);
+ 	}
+ 
++	if (cft->ss && (cgrp->root->flags & CGRP_ROOT_NOPREFIX) &&
++	    !(cft->flags & CFTYPE_NO_PREFIX)) {
++		const char *ssname = cft->ss->legacy_name ?
++				     cft->ss->legacy_name : cft->ss->name;
++
++		snprintf(name, CGROUP_FILE_NAME_MAX, "%s.%s",
++			 ssname, cft->name);
++		kernfs_create_link(cgrp->kn, name, kn);
++	}
++
+ 	return 0;
+ }
+ 
